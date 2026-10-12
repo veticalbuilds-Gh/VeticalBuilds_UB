@@ -12,10 +12,6 @@ export default function Preloader() {
     // Simulate loading time
     const timer = setTimeout(() => {
       setIsLoading(false);
-      // If the user hard-refreshed on a sub-page, redirect them to the homepage
-      if (window.location.pathname !== '/') {
-        router.replace('/');
-      }
     }, 2000); // 2 seconds cinematic reveal
 
     return () => clearTimeout(timer);

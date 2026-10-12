@@ -202,3 +202,29 @@
     padding: 3rem 0;
   }
 }
+
+.whatsappBtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  margin-top: 1rem;
+  padding: 1rem;
+  background: #274338;
+  color: var(--bg-white);
+  border: none;
+  border-radius: 50px;
+  font-family: var(--font-body);
+  font-weight: 600;
+  font-size: 1rem;
+  text-decoration: none;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  box-shadow: 0 4px 10px rgba(39, 67, 56, 0.2);
+}
+
+.whatsappBtn:hover {
+  background: #1a2f27;
+  transform: translateY(-2px);
+  box-shadow: 0 8px 20px rgba(39, 67, 56, 0.3);
+}

@@ -176,9 +176,12 @@ Message: ${formData.message}`;
                     <label htmlFor="project">Interested Project</label>
                     <select id="project" name="project" value={formData.project} onChange={handleChange} className={styles.input}>
                       <option value="">General Inquiry</option>
+                      <option value="The Lake Terrace">The Lake Terrace</option>
                       <option value="Habulus Tranquil">Habulus Tranquil</option>
-                      <option value="Abhee Celestial City">Abhee Celestial City</option>
                       <option value="Mahindra Arto Helix">Mahindra Arto Helix</option>
+                      <option value="Abhee Celestial City">Abhee Celestial City</option>
+                      <option value="Plots- Near Electronic city phase 1">Plots- Near Electronic city phase 1</option>
+                      <option value="Urbanize Villa Bellissimo">Urbanize Villa Bellissimo</option>
                       <option value="Nanjapura">Nanjapura</option>
                     </select>
                   </div>

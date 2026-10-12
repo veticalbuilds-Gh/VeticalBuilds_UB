@@ -30,6 +30,14 @@ const PROJECTS_QUERY = `*[_type == "project"]{
   status,
   price,
   description,
+  projectSpecs,
+  subTitle,
+  configuration,
+  sqft,
+  highlightFeature,
+  eoiText,
+  approvals,
+  possession,
   "image": coverImage.asset->url,
   "brochure": brochure.asset->url
 }`;

@@ -28,6 +28,15 @@ const nextConfig = {
   async headers() {
     return [
       {
+        source: '/(.*).pdf',
+        headers: [
+          {
+            key: 'Content-Disposition',
+            value: 'attachment',
+          },
+        ],
+      },
+      {
         source: '/(.*)',
         headers: [
           {

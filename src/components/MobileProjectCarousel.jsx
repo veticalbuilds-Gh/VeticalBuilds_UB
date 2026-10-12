@@ -1,44 +1,33 @@
 "use client";
-import { useState, useRef, useMemo } from 'react';
+import { useState, useRef } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
-import { motion, AnimatePresence } from 'framer-motion';
-import { FiSearch, FiChevronLeft, FiChevronRight, FiMapPin } from 'react-icons/fi';
-import BrochureButton from './BrochureButton';
+import { 
+  FiChevronLeft, 
+  FiChevronRight, 
+  FiMapPin, 
+  FiArrowUpRight, 
+  FiMaximize2, 
+  FiHome, 
+  FiCheck, 
+  FiCalendar, 
+  FiDownload, 
+  FiLayers 
+} from 'react-icons/fi';
+import { getEnrichedProjectDetails } from '@/utils/projectDetails';
 import styles from './MobileProjectCarousel.module.css';
 
-const filters = ["All", "Premium", "Luxury", "Plots", "Ongoing", "Completed"];
-
 export default function MobileProjectCarousel({ projects }) {
-  const [searchQuery, setSearchQuery] = useState("");
-  const [activeFilter, setActiveFilter] = useState("All");
   const [activeIndex, setActiveIndex] = useState(0);
   const trackRef = useRef(null);
   const router = useRouter();
 
-  // Filter Logic
-  const filteredProjects = useMemo(() => {
-    return projects.filter(project => {
-      const matchesSearch = project.name.toLowerCase().includes(searchQuery.toLowerCase()) || 
-                            project.location.toLowerCase().includes(searchQuery.toLowerCase());
-      
-      let matchesFilter = true;
-      if (activeFilter !== "All") {
-        const typeStr = project.type.toLowerCase();
-        const statusStr = project.status.toLowerCase();
-        const f = activeFilter.toLowerCase();
-        matchesFilter = typeStr.includes(f) || statusStr.includes(f);
-      }
-      return matchesSearch && matchesFilter;
-    });
-  }, [projects, searchQuery, activeFilter]);
-
   const handleScroll = () => {
     if (!trackRef.current) return;
     const scrollPosition = trackRef.current.scrollLeft;
-    const itemWidth = trackRef.current.clientWidth * 0.85; // 85vw
+    const itemWidth = trackRef.current.clientWidth * 0.85;
     const newIndex = Math.round(scrollPosition / itemWidth);
-    if (newIndex !== activeIndex && newIndex >= 0 && newIndex < filteredProjects.length) {
+    if (newIndex !== activeIndex && newIndex >= 0 && newIndex < projects.length) {
       setActiveIndex(newIndex);
     }
   };
@@ -52,136 +41,185 @@ export default function MobileProjectCarousel({ projects }) {
     });
   };
 
+  if (!projects || projects.length === 0) return null;
+
   return (
     <div className={styles.mobileCarouselSection}>
-      {/* Search Bar */}
-      <div className={styles.searchContainer}>
-        <div className={styles.searchInputWrapper}>
-          <FiSearch className={styles.searchIcon} />
-          <input 
-            type="text" 
-            placeholder="Search projects or locations..." 
-            className={styles.searchInput}
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-          />
-        </div>
-      </div>
-
-      {/* Filter Chips */}
-      <div className={styles.filtersWrapper}>
-        <div className={styles.filtersTrack}>
-          {filters.map(filter => (
-            <button 
-              key={filter}
-              className={`${styles.filterChip} ${activeFilter === filter ? styles.activeFilter : ''}`}
-              onClick={() => {
-                setActiveFilter(filter);
-                setActiveIndex(0); // reset index when filtering
-                if(trackRef.current) trackRef.current.scrollTo({ left: 0 });
-              }}
-            >
-              {filter}
-            </button>
-          ))}
-        </div>
-      </div>
-
       {/* Projects Carousel */}
-      {filteredProjects.length > 0 ? (
-        <>
-          <div className={styles.carouselWrapper}>
-            <div 
-              className={styles.carouselTrack} 
-              ref={trackRef}
-              onScroll={handleScroll}
-            >
-              {filteredProjects.map((project, index) => (
+      <div className={styles.carouselWrapper}>
+        <div 
+          className={styles.carouselTrack} 
+          ref={trackRef}
+          onScroll={handleScroll}
+        >
+          {projects.map((project, index) => {
+            const details = getEnrichedProjectDetails(project, index);
+            const isAmber = details.statusBadge.includes('SELLING') || details.statusBadge.includes('REGISTRATION');
+
+            return (
+              <div 
+                key={project.id} 
+                className={`${styles.carouselItem} ${index === activeIndex ? styles.activeItem : ''}`}
+              >
                 <div 
-                  key={project.id} 
-                  className={`${styles.carouselItem} ${index === activeIndex ? styles.activeItem : ''}`}
+                  className={styles.projectCard}
+                  onClick={() => router.push(`/gallery?project=${project.id}#gallery`)}
                 >
-                  <div 
-                    className={styles.projectCard}
-                    onClick={() => router.push(`/gallery?project=${project.id}`)}
-                  >
-                    <div className={styles.imageContainer}>
-                      <img src={project.image} alt={project.name} loading="lazy" className={styles.projectImage} />
-                      <div className={styles.statusBadge}>{project.status}</div>
+                  {/* Top Image Container */}
+                  <div className={styles.imageContainer}>
+                    <img 
+                      src={project.image} 
+                      alt={project.name} 
+                      loading="lazy" 
+                      className={styles.projectImage} 
+                    />
+
+                    {/* Status Badge (Top-Left) */}
+                    <div className={`${styles.statusBadge} ${isAmber ? styles.statusBadgeAmber : styles.statusBadgeGreen}`}>
+                      <span className={styles.statusDot}>●</span>
+                      <span>{details.statusBadge}</span>
                     </div>
-                    
-                    <div className={styles.cardContent}>
-                      <h3 className={styles.projectName}>{project.name}</h3>
-                      <p className={styles.projectLocation}><FiMapPin size={14}/> {project.location}</p>
-                      
-                      <div className={styles.detailsRow}>
-                        <span className={styles.detailTag}>{project.type}</span>
-                        <span className={styles.detailPrice}>{project.price}</span>
+
+                    {/* Brand Monogram Seal (Top-Right) */}
+                    <div className={styles.brandSeal}>
+                      <span>{details.monogram}</span>
+                    </div>
+
+                    {/* Configuration Pill (Bottom-Left) */}
+                    <div className={styles.configPill}>
+                      {details.configPill}
+                    </div>
+
+                    <div className={styles.imageOverlay} />
+                  </div>
+                  
+                  {/* Card Content Area */}
+                  <div className={styles.cardContent}>
+                    {/* Collection Eyebrow */}
+                    <div className={styles.collectionSubtitle}>
+                      <span className={styles.subRule}>—</span>
+                      <span className={styles.subText}>{details.collection}</span>
+                      <span className={styles.subRule}>—</span>
+                    </div>
+
+                    {/* Project Name */}
+                    <h3 className={styles.projectName}>
+                      {project.name}
+                    </h3>
+
+                    {/* Location */}
+                    <p className={styles.projectLocation}>
+                      <FiMapPin className={styles.locationPin} />
+                      <span>{details.cleanLocation}</span>
+                    </p>
+
+                    {/* Specs Ribbon */}
+                    <div className={styles.specsRibbon}>
+                      <div className={styles.specItem}>
+                        <FiMaximize2 className={styles.specIcon} />
+                        <span>{details.sqft}</span>
                       </div>
-                      
-                      <p className={styles.projectDescription}>{project.description}</p>
-                      
-                      <div 
-                        className={styles.actionButtons}
-                        onClick={(e) => e.stopPropagation()}
-                      >
-                        <BrochureButton projectName={project.name} brochureUrl={project.brochure} />
-                        <Link href={`/gallery?project=${project.id}`} className={styles.detailsBtn}>
-                          View Details
+                      <div className={styles.specDivider} />
+                      <div className={styles.specItem}>
+                        <FiHome className={styles.specIcon} />
+                        <span>{details.units}</span>
+                      </div>
+                      <div className={styles.specDivider} />
+                      <div className={styles.specItem}>
+                        <FiLayers className={styles.specIcon} />
+                        <span className={styles.specHighlight}>{details.highlight}</span>
+                      </div>
+                    </div>
+
+                    {/* Pricing & CTA */}
+                    <div 
+                      className={styles.pricingAndCta}
+                      onClick={(e) => e.stopPropagation()}
+                    >
+                      <div className={styles.priceColumn}>
+                        <span className={styles.priceValue}>{details.displayPrice}</span>
+                        <span className={styles.eoiText}>{details.eoiText}</span>
+                      </div>
+
+                      <div className={styles.ctaGroup}>
+                        {project.brochure && (
+                          <button 
+                            type="button"
+                            className={styles.brochureQuickBtn}
+                            onClick={(e) => {
+                              e.preventDefault();
+                              e.stopPropagation();
+                              window.dispatchEvent(new CustomEvent('openBrochureModal', { 
+                                detail: { projectName: project.name, brochureUrl: project.brochure } 
+                              }));
+                            }}
+                            title="Download Brochure"
+                            aria-label={`Download ${project.name} brochure`}
+                          >
+                            <FiDownload size={14} />
+                          </button>
+                        )}
+                        <Link 
+                          href={`/gallery?project=${project.id}#gallery`} 
+                          className={styles.exploreBtn}
+                        >
+                          <span>Explore</span>
+                          <FiArrowUpRight className={styles.exploreArrow} />
                         </Link>
                       </div>
                     </div>
+
+                    {/* Footer Trust & Timeline */}
+                    <div className={styles.cardFooter}>
+                      <span className={styles.approvalBadge}>
+                        <FiCheck className={styles.checkIcon} />
+                        <span>{details.approvals}</span>
+                      </span>
+                      <span className={styles.handoverBadge}>
+                        <FiCalendar className={styles.calendarIcon} />
+                        <span>{details.possession}</span>
+                      </span>
+                    </div>
                   </div>
                 </div>
-              ))}
-            </div>
+              </div>
+            );
+          })}
+        </div>
+      </div>
+
+      {/* Navigation Controls */}
+      {projects.length > 1 && (
+        <div className={styles.carouselControls}>
+          <button 
+            className={styles.arrowBtn} 
+            onClick={() => scrollToIndex(Math.max(0, activeIndex - 1))}
+            disabled={activeIndex === 0}
+            aria-label="Previous project"
+          >
+            <FiChevronLeft size={18} />
+          </button>
+          
+          <div className={styles.pagination}>
+            {projects.map((_, idx) => (
+              <span 
+                key={idx} 
+                className={`${styles.dot} ${idx === activeIndex ? styles.activeDot : ''}`}
+                onClick={() => scrollToIndex(idx)}
+                aria-label={`Go to slide ${idx + 1}`}
+              />
+            ))}
           </div>
 
-          {/* Navigation Controls */}
-          {filteredProjects.length > 1 && (
-            <div className={styles.carouselControls}>
-              <button 
-                className={styles.arrowBtn} 
-                onClick={() => scrollToIndex(Math.max(0, activeIndex - 1))}
-                disabled={activeIndex === 0}
-              >
-                <FiChevronLeft size={20} />
-              </button>
-              
-              <div className={styles.pagination}>
-                {filteredProjects.map((_, idx) => (
-                  <span 
-                    key={idx} 
-                    className={`${styles.dot} ${idx === activeIndex ? styles.activeDot : ''}`}
-                    onClick={() => scrollToIndex(idx)}
-                  />
-                ))}
-              </div>
-
-              <button 
-                className={styles.arrowBtn} 
-                onClick={() => scrollToIndex(Math.min(filteredProjects.length - 1, activeIndex + 1))}
-                disabled={activeIndex === filteredProjects.length - 1}
-              >
-                <FiChevronRight size={20} />
-              </button>
-            </div>
-          )}
-        </>
-      ) : (
-        /* Empty State */
-        <motion.div 
-          className={styles.emptyState}
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-        >
-          <div className={styles.emptyIcon}>🔍</div>
-          <h3>No Projects Found</h3>
-          <p>We couldn't find any projects matching your search criteria. Please try adjusting your filters.</p>
-          <button className={styles.clearBtn} onClick={() => { setSearchQuery(""); setActiveFilter("All"); }}>
-            Clear Filters
+          <button 
+            className={styles.arrowBtn} 
+            onClick={() => scrollToIndex(Math.min(projects.length - 1, activeIndex + 1))}
+            disabled={activeIndex === projects.length - 1}
+            aria-label="Next project"
+          >
+            <FiChevronRight size={18} />
           </button>
-        </motion.div>
+        </div>
       )}
     </div>
   );

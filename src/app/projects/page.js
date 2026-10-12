@@ -16,6 +16,14 @@ const PROJECTS_QUERY = `*[_type == "project"]{
   status,
   price,
   description,
+  projectSpecs,
+  subTitle,
+  configuration,
+  sqft,
+  highlightFeature,
+  eoiText,
+  approvals,
+  possession,
   "image": coverImage.asset->url,
   "brochure": brochure.asset->url
 }`;
@@ -24,7 +32,7 @@ export default async function ProjectsPage() {
   const projects = await client.fetch(PROJECTS_QUERY, {}, { cache: 'no-store' });
 
   return (
-    <div style={{ paddingTop: '80px', minHeight: '60vh' }}>
+    <div style={{ paddingTop: '110px', minHeight: '60vh' }}>
       <ProjectGrid projects={projects} />
     </div>
   );

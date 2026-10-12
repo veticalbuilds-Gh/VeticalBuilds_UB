@@ -8,6 +8,19 @@ import BrochureButton from './BrochureButton';
 import MobileGalleryCarousel from './MobileGalleryCarousel';
 import styles from './Gallery.module.css';
 
+const getCategory = (project) => {
+  if (!project) return "Other Projects";
+  const name = (project.name || "").toLowerCase();
+  const t = (project.type || "").toLowerCase();
+  
+  if (name.includes("lake terrace") || name.includes("abhee celestial city")) return "Apartments";
+  
+  if (t.includes("villa") || name.includes("villa")) return "Villas";
+  if (t.includes("apartment") || t.includes("bhk") || name.includes("apartment")) return "Apartments";
+  if (t.includes("plot") || t.includes("land") || t.includes("site") || name.includes("plot")) return "Plots & Land";
+  return "Other Projects";
+};
+
 export default function Gallery({ projects = [] }) {
   const searchParams = useSearchParams();
   const router = useRouter();
@@ -20,6 +33,17 @@ export default function Gallery({ projects = [] }) {
 
   const [activeFilter, setActiveFilter] = useState('ALL');
   const [viewerIndex, setViewerIndex] = useState(null);
+  
+  // NEW: Project Category Filter State
+  const initialCategory = activeTab 
+    ? getCategory(projects.find(p => p.id === activeTab))
+    : "All Categories";
+  const [activeCategory, setActiveCategory] = useState(initialCategory);
+
+  const filteredProjectsForDropdown = projects.filter(p => {
+    if (activeCategory === "All Categories") return true;
+    return getCategory(p) === activeCategory;
+  });
 
   // Reset viewer and filters when the active project changes
   useEffect(() => {
@@ -70,21 +94,63 @@ export default function Gallery({ projects = [] }) {
   return (
     <section id="gallery" className={styles.projectDetailSection}>
       <div className={styles.container}>
-        <div className="ProjectGrid-module__1t5ofq__header">
-          <h4 className="ProjectGrid-module__1t5ofq__sectionSubtitle">Gallery</h4>
-          <h1 className="ProjectGrid-module__1t5ofq__sectionTitle">Project Gallery</h1>
-        </div>
-        {/* Project Selection Tabs */}
-        <div className={styles.tabsContainer}>
-          {projects.map((project) => (
-            <button
-              key={project.id}
-              className={`${styles.tabBtn} ${activeTab === project.id ? styles.activeTab : ''}`}
-              onClick={() => handleTabClick(project.id)}
-            >
-              {project.name}
-            </button>
-          ))}
+        <div className={styles.galleryHeaderRow}>
+          <div className={styles.headerTitles}>
+            <h4 className={styles.sectionSubtitle}>Gallery</h4>
+            <h1 className={styles.sectionTitle}>Project Gallery</h1>
+          </div>
+          
+          {/* Compact Project Selection Dropdown */}
+          <div className={styles.projectSelectorWrapper}>
+          
+          <div className={styles.filterGroup}>
+            <label htmlFor="category-selector" className={styles.projectSelectorLabel}>Property Type:</label>
+            <div className={styles.selectContainer}>
+              <select
+                id="category-selector"
+                className={styles.projectDropdown}
+                value={activeCategory}
+                onChange={(e) => {
+                  setActiveCategory(e.target.value);
+                  // Automatically switch to the first project in this category if current project isn't in it
+                  const newFiltered = projects.filter(p => e.target.value === "All Categories" || getCategory(p) === e.target.value);
+                  if (newFiltered.length > 0 && !newFiltered.some(p => p.id === activeTab)) {
+                    handleTabClick(newFiltered[0].id);
+                  }
+                }}
+              >
+                <option value="All Categories">All Categories</option>
+                <option value="Villas">Villas</option>
+                <option value="Apartments">Apartments</option>
+                <option value="Plots & Land">Plots & Land</option>
+                <option value="Other Projects">Other Projects</option>
+              </select>
+            </div>
+          </div>
+
+          <div className={styles.filterGroup}>
+            <label htmlFor="project-selector" className={styles.projectSelectorLabel}>Select Project:</label>
+            <div className={styles.selectContainer}>
+              <select
+                id="project-selector"
+                className={styles.projectDropdown}
+                value={activeTab || ''}
+                onChange={(e) => handleTabClick(e.target.value)}
+              >
+                {filteredProjectsForDropdown.length > 0 ? (
+                  filteredProjectsForDropdown.map((project) => (
+                    <option key={project.id} value={project.id}>
+                      {project.name}
+                    </option>
+                  ))
+                ) : (
+                  <option value="" disabled>No projects in this category</option>
+                )}
+              </select>
+            </div>
+          </div>
+
+          </div>
         </div>
 
         <AnimatePresence mode="wait">

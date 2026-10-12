@@ -9,6 +9,7 @@ export default function BrochureModalContainer() {
   const [formData, setFormData] = useState({ name: '', email: '', phone: '' });
   const [isSending, setIsSending] = useState(false);
   const [submitted, setSubmitted] = useState(false);
+  const [whatsappUrl, setWhatsappUrl] = useState('');
 
   useEffect(() => {
     const handleOpenModal = (e) => {
@@ -52,7 +53,7 @@ export default function BrochureModalContainer() {
 
     // Save to Sanity backend
     try {
-      await fetch('/api/submit-lead', {
+      fetch('/api/submit-lead', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -67,57 +68,39 @@ export default function BrochureModalContainer() {
       console.error("Failed to save lead", err);
     }
 
-    const text = `Hi, I would like to download the brochure for ${modalState.projectName}.
-Name: ${formData.name}
-Phone: ${formData.phone}
-Email: ${formData.email}`;
-
-    const encodedText = encodeURIComponent(text);
-    
-    // Force silent background download by fetching as blob
+    // Force silent background download synchronously to bypass popup blockers
     if (modalState.brochureUrl) {
       let fileName = `${modalState.projectName.replace(/\s+/g, '-')}-Brochure`;
       if (modalState.brochureUrl.endsWith('.pdf')) fileName += '.pdf';
       else if (modalState.brochureUrl.endsWith('.jpg') || modalState.brochureUrl.endsWith('.jpeg')) fileName += '.jpg';
       else fileName += '.pdf'; 
       
-      try {
-        fetch(modalState.brochureUrl)
-          .then(res => res.blob())
-          .then(blob => {
-            const blobUrl = window.URL.createObjectURL(blob);
-            const link = document.createElement('a');
-            link.href = blobUrl;
-            link.download = fileName;
-            document.body.appendChild(link);
-            link.click();
-            document.body.removeChild(link);
-            window.URL.revokeObjectURL(blobUrl);
-          })
-          .catch(() => {
-            // Fallback if CORS prevents blob fetch
-            const link = document.createElement('a');
-            link.href = modalState.brochureUrl;
-            link.download = fileName;
-            link.target = '_blank';
-            document.body.appendChild(link);
-            link.click();
-            document.body.removeChild(link);
-          });
-      } catch (err) {
-        console.error("Download failed", err);
-      }
+      const link = document.createElement('a');
+      link.href = modalState.brochureUrl;
+      link.download = fileName; // The download attribute forces download for same-origin URLs
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
     }
 
-    // Navigate to WhatsApp
-    window.open(`https://wa.me/919501731511?text=${encodedText}`, '_blank');
+    // Prepare WhatsApp URL
+    let text = `Hello Vetical Builds Team,\n\nI am interested in your property project.\n\nName: ${formData.name}\nPhone: ${formData.phone}\n`;
+    if (formData.email) {
+      text += `Email: ${formData.email}\n`;
+    }
+    text += `Project: ${modalState.projectName}\n\nI would like to know more about the pricing, availability, and site visit details.\n\nPlease contact me with further information.\n\nThank you.`;
+
+    const encodedText = encodeURIComponent(text);
+    const waUrl = `https://wa.me/919501731511?text=${encodedText}`;
+    setWhatsappUrl(waUrl);
 
     setIsSending(false);
     setSubmitted(true);
     
+    // Wait ~2.5s before redirecting to WhatsApp
     setTimeout(() => {
-      handleClose();
-    }, 3000);
+      window.open(waUrl, '_blank');
+    }, 2500);
   };
 
   return (
@@ -201,7 +184,10 @@ Email: ${formData.email}`;
                   </motion.svg>
                 </div>
                 <h3 className={styles.modalTitle}>Success!</h3>
-                <p className={styles.modalSub}>Your brochure download has started. Our team will reach out to you shortly.</p>
+                <p className={styles.modalSub}>Your brochure download has started.</p>
+                <a href={whatsappUrl} target="_blank" rel="noopener noreferrer" className={styles.whatsappBtn} onClick={handleClose}>
+                  Continue to WhatsApp
+                </a>
               </motion.div>
             )}
           </motion.div>
