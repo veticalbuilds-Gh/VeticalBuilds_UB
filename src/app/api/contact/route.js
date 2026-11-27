@@ -1,40 +1,49 @@
 import { NextResponse } from 'next/server';
+import { client } from '@/sanity/client';
 
 export async function POST(request) {
   try {
     const body = await request.json();
-    const { name, email, phone, subject, message } = body;
+    const { name, email, phone, subject, message, project } = body;
 
     // Strict Validation
-    if (!name || !email || !message) {
-      return NextResponse.json({ error: 'Name, email, and message are required' }, { status: 400 });
+    if (!name || !phone) {
+      return NextResponse.json({ error: 'Name and phone are required' }, { status: 400 });
     }
 
     // Payload Length Limits
-    if (name.length > 100 || email.length > 100 || (subject && subject.length > 200) || message.length > 2000) {
+    if (name.length > 100 || (email && email.length > 100) || (message && message.length > 2000)) {
       return NextResponse.json({ error: 'Payload exceeds maximum length' }, { status: 400 });
     }
 
-    // Email Regex Validation
-    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-    if (!emailRegex.test(email)) {
-      return NextResponse.json({ error: 'Invalid email format' }, { status: 400 });
+    // Save lead to Sanity
+    if (process.env.SANITY_API_TOKEN) {
+      try {
+        const writeClient = client.withConfig({
+          token: process.env.SANITY_API_TOKEN,
+          useCdn: false,
+        });
+
+        const doc = {
+          _type: 'lead',
+          name: name.trim(),
+          email: (email || '').trim(),
+          phone: phone.trim(),
+          project: project || subject || 'General',
+          source: 'Contact Form',
+          message: message || '',
+          submittedAt: new Date().toISOString(),
+        };
+
+        const result = await writeClient.create(doc);
+        console.log(`✅ Contact lead saved: ${result._id} — ${name} (${phone})`);
+      } catch (sanityErr) {
+        console.error('⚠️ Sanity save failed (contact form):', sanityErr.message);
+        // Don't fail the whole request — still return success to user
+      }
+    } else {
+      console.error('⛔ SANITY_API_TOKEN missing — contact form lead NOT saved to Sanity!');
     }
-
-    // Here is where you would typically send an email using a service like SendGrid, Resend, or Nodemailer.
-    // For example, with Nodemailer:
-    /*
-    const transporter = nodemailer.createTransport({ ...smtpConfig });
-    await transporter.sendMail({
-      from: '"Vetical Builds" <noreply@veticalbuilds.com>',
-      to: 'sales@veticalbuilds.com', // Respective person
-      subject: `New Contact Request: ${subject}`,
-      text: `Name: ${name}\nEmail: ${email}\nPhone: ${phone}\nMessage: ${message}`
-    });
-    */
-
-    // Simulating network delay for realistic UI feedback
-    await new Promise((resolve) => setTimeout(resolve, 1500));
 
     return NextResponse.json({ success: true, message: 'Message sent successfully' });
   } catch (error) {

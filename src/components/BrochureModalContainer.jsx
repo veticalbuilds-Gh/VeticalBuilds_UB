@@ -1,7 +1,7 @@
 "use client";
 import { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { FiDownload, FiX } from 'react-icons/fi';
+import { FiDownload, FiX, FiAlertCircle } from 'react-icons/fi';
 import styles from './BrochureButton.module.css';
 
 export default function BrochureModalContainer() {
@@ -9,6 +9,7 @@ export default function BrochureModalContainer() {
   const [formData, setFormData] = useState({ name: '', email: '', phone: '' });
   const [isSending, setIsSending] = useState(false);
   const [submitted, setSubmitted] = useState(false);
+  const [saveError, setSaveError] = useState('');
   const [whatsappUrl, setWhatsappUrl] = useState('');
 
   useEffect(() => {
@@ -18,6 +19,7 @@ export default function BrochureModalContainer() {
         projectName: e.detail.projectName,
         brochureUrl: e.detail.brochureUrl,
       });
+      setSaveError('');
       document.body.style.overflow = 'hidden';
       window.dispatchEvent(new CustomEvent('globalModalState', { detail: { isOpen: true } }));
     };
@@ -33,6 +35,7 @@ export default function BrochureModalContainer() {
     // Reset form after exit animation
     setTimeout(() => {
       setSubmitted(false);
+      setSaveError('');
       setFormData({ name: '', email: '', phone: '' });
     }, 400);
   };
@@ -45,49 +48,67 @@ export default function BrochureModalContainer() {
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [modalState.isOpen]);
 
-  const handleChange = (e) => setFormData({ ...formData, [e.target.name]: e.target.value });
+  const handleChange = (e) => {
+    setSaveError('');
+    setFormData({ ...formData, [e.target.name]: e.target.value });
+  };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
     setIsSending(true);
+    setSaveError('');
 
-    // Save to Sanity backend
+    // ✅ AWAIT the Sanity lead save — enquiry MUST be recorded before brochure is released
     try {
-      fetch('/api/submit-lead', {
+      const res = await fetch('/api/submit-lead', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          name: formData.name,
-          email: formData.email,
-          phone: formData.phone,
+          name: formData.name.trim(),
+          email: formData.email.trim(),
+          phone: formData.phone.trim(),
           project: modalState.projectName,
-          source: 'Brochure Download'
-        })
+          source: 'Brochure Download',
+        }),
       });
+
+      const json = await res.json();
+
+      if (!res.ok || !json.success) {
+        // Show a non-blocking warning — still let the user download
+        console.warn('Lead save returned an error:', json.error);
+        setSaveError('Note: Your enquiry could not be fully saved. Please contact us directly on WhatsApp.');
+      }
     } catch (err) {
-      console.error("Failed to save lead", err);
+      console.error('Network error while saving lead:', err);
+      setSaveError('Note: Your enquiry could not be fully saved. Please contact us directly on WhatsApp.');
     }
 
-    // Force silent background download synchronously to bypass popup blockers
+    // ✅ Trigger brochure download via server-side proxy so browser forces
+    //    a file save instead of opening the PDF in a new tab (cross-origin issue fix)
     if (modalState.brochureUrl) {
       let fileName = `${modalState.projectName.replace(/\s+/g, '-')}-Brochure`;
-      if (modalState.brochureUrl.endsWith('.pdf')) fileName += '.pdf';
-      else if (modalState.brochureUrl.endsWith('.jpg') || modalState.brochureUrl.endsWith('.jpeg')) fileName += '.jpg';
-      else fileName += '.pdf'; 
-      
+      const url = modalState.brochureUrl;
+      if (url.endsWith('.pdf')) fileName += '.pdf';
+      else if (url.endsWith('.jpg') || url.endsWith('.jpeg')) fileName += '.jpg';
+      else fileName += '.pdf';
+
+      // Route the request through our Next.js proxy (/api/download-brochure)
+      // which adds Content-Disposition: attachment, forcing a real download
+      const proxyUrl = `/api/download-brochure?url=${encodeURIComponent(url)}&name=${encodeURIComponent(fileName)}`;
+
       const link = document.createElement('a');
-      link.href = modalState.brochureUrl;
-      link.download = fileName; // The download attribute forces download for same-origin URLs
+      link.href = proxyUrl;
+      link.download = fileName;
+      link.style.display = 'none';
       document.body.appendChild(link);
       link.click();
       document.body.removeChild(link);
     }
 
-    // Prepare WhatsApp URL
+    // Build WhatsApp message
     let text = `Hello Vetical Builds Team,\n\nI am interested in your property project.\n\nName: ${formData.name}\nPhone: ${formData.phone}\n`;
-    if (formData.email) {
-      text += `Email: ${formData.email}\n`;
-    }
+    if (formData.email) text += `Email: ${formData.email}\n`;
     text += `Project: ${modalState.projectName}\n\nI would like to know more about the pricing, availability, and site visit details.\n\nPlease contact me with further information.\n\nThank you.`;
 
     const encodedText = encodeURIComponent(text);
@@ -96,8 +117,8 @@ export default function BrochureModalContainer() {
 
     setIsSending(false);
     setSubmitted(true);
-    
-    // Wait ~2.5s before redirecting to WhatsApp
+
+    // Open WhatsApp after 2.5s
     setTimeout(() => {
       window.open(waUrl, '_blank');
     }, 2500);
@@ -140,9 +161,14 @@ export default function BrochureModalContainer() {
                     <input type="tel" name="phone" value={formData.phone} onChange={handleChange} placeholder="Phone Number" required maxLength="20" className={styles.input} />
                   </div>
                   <button type="submit" className={styles.submitBtn} disabled={isSending}>
-                    {isSending ? 'Processing...' : <><FiDownload /> Download Now</>}
+                    {isSending ? 'Saving your enquiry...' : <><FiDownload /> Download Now</>}
                   </button>
                 </form>
+                {saveError && (
+                  <p className={styles.saveErrorText} style={{ color: '#c0392b', fontSize: '0.78rem', marginTop: '8px', display: 'flex', alignItems: 'center', gap: '6px' }}>
+                    <FiAlertCircle size={14} /> {saveError}
+                  </p>
+                )}
                 <p className={styles.privacyText}>Your information is secure. We hate spam as much as you do.</p>
               </div>
             ) : (

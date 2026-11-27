@@ -9,6 +9,7 @@ export const lead = defineType({
       name: 'name',
       title: 'Full Name',
       type: 'string',
+      validation: (Rule) => Rule.required(),
     }),
     defineField({
       name: 'email',
@@ -19,6 +20,7 @@ export const lead = defineType({
       name: 'phone',
       title: 'Phone Number',
       type: 'string',
+      validation: (Rule) => Rule.required(),
     }),
     defineField({
       name: 'project',
@@ -32,6 +34,12 @@ export const lead = defineType({
       description: 'e.g., Brochure Download, Contact Form',
     }),
     defineField({
+      name: 'message',
+      title: 'Message / Notes',
+      type: 'text',
+      rows: 3,
+    }),
+    defineField({
       name: 'submittedAt',
       title: 'Submitted At',
       type: 'datetime',
@@ -41,6 +49,20 @@ export const lead = defineType({
     select: {
       title: 'name',
       subtitle: 'project',
+      description: 'phone',
+    },
+    prepare({ title, subtitle, description }) {
+      return {
+        title: title || 'Unknown',
+        subtitle: `${subtitle || 'General'} — ${description || ''}`,
+      };
     },
   },
+  orderings: [
+    {
+      title: 'Newest First',
+      name: 'submittedAtDesc',
+      by: [{ field: 'submittedAt', direction: 'desc' }],
+    },
+  ],
 });

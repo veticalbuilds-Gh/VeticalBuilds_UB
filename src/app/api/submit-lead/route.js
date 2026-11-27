@@ -4,32 +4,50 @@ import { NextResponse } from 'next/server';
 export async function POST(req) {
   try {
     const data = await req.json();
-    
-    if (!process.env.SANITY_API_TOKEN) {
-      console.warn("SANITY_API_TOKEN is missing. Form data was NOT saved to Sanity.");
-      return NextResponse.json({ success: true, warning: 'Missing API Token' }, { status: 200 });
+
+    // Validate required fields
+    if (!data.name || !data.phone) {
+      return NextResponse.json(
+        { success: false, error: 'Name and phone are required.' },
+        { status: 400 }
+      );
     }
 
-    // Create a new client instance with write permissions for this specific request
+    if (!process.env.SANITY_API_TOKEN) {
+      console.error(
+        '⛔ SANITY_API_TOKEN is not set in .env.local — lead was NOT saved to Sanity!\n' +
+        '   → Go to sanity.io/manage → project 2uh77idu → API → Tokens → create an Editor token\n' +
+        '   → Add SANITY_API_TOKEN=<token> to your .env.local file and restart the dev server.'
+      );
+      // Return 500 so the client knows saving failed
+      return NextResponse.json(
+        { success: false, error: 'Server configuration error. Lead could not be saved.' },
+        { status: 500 }
+      );
+    }
+
+    // Create a write client with the secret token (server-side only)
     const writeClient = client.withConfig({
       token: process.env.SANITY_API_TOKEN,
-      useCdn: false, // Ensure we write directly to the API
+      useCdn: false,
     });
 
     const doc = {
       _type: 'lead',
-      name: data.name,
-      email: data.email || '',
-      phone: data.phone || '',
+      name: data.name.trim(),
+      email: (data.email || '').trim(),
+      phone: data.phone.trim(),
       project: data.project || 'General',
       source: data.source || 'Website Form',
+      message: data.message || '',
       submittedAt: new Date().toISOString(),
     };
 
     const result = await writeClient.create(doc);
-    return NextResponse.json({ success: true, result }, { status: 200 });
+    console.log(`✅ Lead saved to Sanity: ${result._id} — ${data.name} (${data.phone}) — ${data.source}`);
+    return NextResponse.json({ success: true, id: result._id }, { status: 200 });
   } catch (error) {
-    console.error("Error creating lead in Sanity:", error);
+    console.error('Error creating lead in Sanity:', error);
     return NextResponse.json({ success: false, error: error.message }, { status: 500 });
   }
 }
