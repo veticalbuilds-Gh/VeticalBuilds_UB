@@ -16,7 +16,7 @@ export default function ChannelPartners() {
     <section className={styles.channelSection}>
       <div className={styles.container}>
         <div className={styles.header}>
-          <h3 className={styles.title}>Our Premium Channel Partners</h3>
+          <h2 className={styles.title}>Our Premium Channel Partners</h2>
         </div>
       </div>
       <div className={styles.marqueeContainer}>
@@ -24,7 +24,7 @@ export default function ChannelPartners() {
           {marqueeItems.map((partner, index) => (
             <div key={index} className={styles.partnerItem}>
               <div className={styles.logoWrapper}>
-                <img src={partner.logo} alt={partner.name} className={styles.logo} />
+                <img src={partner.logo} alt={`${partner.name} — Vetical Builds Channel Partner`} className={styles.logo} />
               </div>
               <span className={styles.partnerName}>{partner.name}</span>
             </div>

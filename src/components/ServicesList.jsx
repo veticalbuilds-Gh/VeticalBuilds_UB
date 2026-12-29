@@ -1,5 +1,6 @@
 "use client";
 import { motion } from 'framer-motion';
+import Link from 'next/link';
 import styles from './ServicesList.module.css';
 import { FiHome, FiBriefcase, FiKey, FiEdit3 } from 'react-icons/fi';
 import MobileServicesCarousel from './MobileServicesCarousel';
@@ -42,8 +43,8 @@ export default function ServicesList() {
           viewport={{ once: true, margin: "-50px" }}
           transition={{ duration: 0.8 }}
         >
-          <h4 className={styles.sectionSubtitle}>OUR EXPERTISE</h4>
-          <h2 className={styles.sectionTitle}>Services</h2>
+          <p className={styles.sectionSubtitle}>OUR EXPERTISE</p>
+          <h2 className={styles.sectionTitle}>Construction Services</h2>
         </motion.div>
 
         <motion.div 
@@ -73,6 +74,23 @@ export default function ServicesList() {
             </motion.div>
           ))}
         </motion.div>
+
+        <div style={{ textAlign: 'center', marginTop: '2.5rem' }}>
+          <Link
+            href="/construction-services"
+            style={{
+              display: 'inline-block',
+              color: '#0E7A74',
+              fontWeight: 600,
+              textDecoration: 'none',
+              padding: '0.85rem 1.75rem',
+              borderRadius: '999px',
+              border: '1px solid #0E7A74',
+            }}
+          >
+            Explore Construction Services in Bengaluru →
+          </Link>
+        </div>
 
         <div className={styles.mobileCarouselWrapper}>
           <MobileServicesCarousel services={services} />

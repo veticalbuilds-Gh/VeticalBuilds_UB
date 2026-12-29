@@ -49,7 +49,7 @@ export default function Testimonials() {
           viewport={{ once: true }}
           transition={{ duration: 0.8 }}
         >
-          <h4 className={styles.sectionSubtitle}>Client Diaries</h4>
+          <p className={styles.sectionSubtitle}>Client Diaries</p>
           <h2 className={styles.sectionTitle}>Stories of Trust</h2>
         </motion.div>
 
@@ -83,7 +83,7 @@ export default function Testimonials() {
                     className={styles.clientImage} 
                   />
                   <div>
-                    <h4 className={styles.clientName}>{testimonials[currentIndex].name}</h4>
+                    <h3 className={styles.clientName}>{testimonials[currentIndex].name}</h3>
                     <span className={styles.clientProject}>Owner at {testimonials[currentIndex].project}</span>
                   </div>
                 </div>

@@ -16,6 +16,7 @@ import {
 } from 'react-icons/fi';
 import MobileProjectCarousel from './MobileProjectCarousel';
 import { getEnrichedProjectDetails } from '@/utils/projectDetails';
+import { optimizeSanityImage } from '@/lib/seo';
 import styles from './ProjectGrid.module.css';
 
 const FILTER_TABS = [
@@ -229,8 +230,9 @@ export default function ProjectGrid({ projects = [], headingLevel = 'h1' }) {
                   {/* Top Image Area */}
                   <div className={styles.imageContainer}>
                     <motion.img
-                      src={project.image}
-                      alt={project.name}
+                      src={optimizeSanityImage(project.image, 760, 78)}
+                      alt={`${project.name} ${details.configPill} in ${details.cleanLocation} — Vetical Builds`}
+                      loading="lazy"
                       className={styles.image}
                       variants={{
                         hover: { scale: 1.05 }
@@ -268,7 +270,7 @@ export default function ProjectGrid({ projects = [], headingLevel = 'h1' }) {
 
                     {/* Project Title */}
                     <h3 className={styles.projectName}>
-                      <Link href={`/gallery?project=${project.id}#gallery`}>
+                      <Link href={`/projects/${project.id}`}>
                         {project.name}
                       </Link>
                     </h3>
@@ -322,8 +324,9 @@ export default function ProjectGrid({ projects = [], headingLevel = 'h1' }) {
                           </button>
                         )}
                         <Link 
-                          href={`/gallery?project=${project.id}#gallery`} 
+                          href={`/projects/${project.id}`} 
                           className={styles.exploreBtn}
+                          aria-label={`View details for ${project.name}`}
                         >
                           <span>Explore</span>
                           <FiArrowUpRight className={styles.exploreArrow} />

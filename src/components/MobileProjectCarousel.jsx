@@ -15,6 +15,7 @@ import {
   FiLayers 
 } from 'react-icons/fi';
 import { getEnrichedProjectDetails } from '@/utils/projectDetails';
+import { optimizeSanityImage } from '@/lib/seo';
 import styles from './MobileProjectCarousel.module.css';
 
 export default function MobileProjectCarousel({ projects }) {
@@ -63,13 +64,13 @@ export default function MobileProjectCarousel({ projects }) {
               >
                 <div 
                   className={styles.projectCard}
-                  onClick={() => router.push(`/gallery?project=${project.id}#gallery`)}
+                  onClick={() => router.push(`/projects/${project.id}`)}
                 >
                   {/* Top Image Container */}
                   <div className={styles.imageContainer}>
                     <img 
-                      src={project.image} 
-                      alt={project.name} 
+                      src={optimizeSanityImage(project.image, 760, 78)} 
+                      alt={`${project.name} ${details.configPill} in ${details.cleanLocation} — Vetical Builds`} 
                       loading="lazy" 
                       className={styles.projectImage} 
                     />
@@ -104,7 +105,9 @@ export default function MobileProjectCarousel({ projects }) {
 
                     {/* Project Name */}
                     <h3 className={styles.projectName}>
-                      {project.name}
+                      <Link href={`/projects/${project.id}`} onClick={(e) => e.stopPropagation()} style={{ color: 'inherit', textDecoration: 'none' }}>
+                        {project.name}
+                      </Link>
                     </h3>
 
                     {/* Location */}
@@ -160,8 +163,10 @@ export default function MobileProjectCarousel({ projects }) {
                           </button>
                         )}
                         <Link 
-                          href={`/gallery?project=${project.id}#gallery`} 
+                          href={`/projects/${project.id}`} 
                           className={styles.exploreBtn}
+                          onClick={(e) => e.stopPropagation()}
+                          aria-label={`View details for ${project.name}`}
                         >
                           <span>Explore</span>
                           <FiArrowUpRight className={styles.exploreArrow} />

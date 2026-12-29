@@ -22,16 +22,17 @@ export default function MobileFooter() {
         { name: 'Home', href: '/' },
         { name: 'About Us', href: '/about' },
         { name: 'Projects', href: '/projects' },
-        { name: 'Services', href: '/construction-services' },
-        { name: 'Contact', href: '/contact' },
+        { name: 'Gallery', href: '/gallery' },
+        { name: 'Construction Services', href: '/construction-services' },
+        { name: 'Contact Us', href: '/contact' },
       ]
     },
     {
       id: 'projects',
       title: 'Projects',
       links: [
-        { name: 'Residential', href: '/projects?category=residential' },
-        { name: 'Commercial', href: '/projects?category=commercial' },
+        { name: 'All Bengaluru Projects', href: '/projects' },
+        { name: 'Project Gallery', href: '/gallery' },
       ]
     },
     {

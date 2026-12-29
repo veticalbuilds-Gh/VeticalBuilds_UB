@@ -1,9 +1,10 @@
 "use client";
 import { useState, useEffect } from 'react';
+import Link from 'next/link';
 import { useSearchParams, useRouter } from 'next/navigation';
 import { motion, AnimatePresence } from 'framer-motion';
 import Image from 'next/image';
-import { FiX, FiPlay, FiMapPin, FiCheckCircle, FiChevronLeft, FiChevronRight } from 'react-icons/fi';
+import { FiX, FiPlay, FiMapPin, FiCheckCircle, FiChevronLeft, FiChevronRight, FiArrowUpRight } from 'react-icons/fi';
 import BrochureButton from './BrochureButton';
 import MobileGalleryCarousel from './MobileGalleryCarousel';
 import styles from './Gallery.module.css';
@@ -96,7 +97,7 @@ export default function Gallery({ projects = [] }) {
       <div className={styles.container}>
         <div className={styles.galleryHeaderRow}>
           <div className={styles.headerTitles}>
-            <h4 className={styles.sectionSubtitle}>Gallery</h4>
+            <p className={styles.sectionSubtitle}>Gallery</p>
             <h1 className={styles.sectionTitle}>Project Gallery</h1>
           </div>
           
@@ -166,14 +167,6 @@ export default function Gallery({ projects = [] }) {
             {heroMedia && (
               <div className={styles.heroGalleryWrapper}>
                 <div className={styles.heroTextOverlay}>
-                  <motion.h2
-                    initial={{ opacity: 0, y: 30 }}
-                    whileInView={{ opacity: 1, y: 0 }}
-                    viewport={{ once: true }}
-                    className={styles.heroGalleryTitle}
-                  >
-
-                  </motion.h2>
                   <motion.p
                     initial={{ opacity: 0, y: 20 }}
                     whileInView={{ opacity: 1, y: 0 }}
@@ -200,17 +193,33 @@ export default function Gallery({ projects = [] }) {
             {/* Overview & Amenities (Editorial Layout) */}
             <div className={styles.editorialSection}>
               <div className={styles.editorialLeft}>
-                <h3 className={styles.projectName}>{activeProject.name}</h3>
+                <h2 className={styles.projectName}>{activeProject.name}</h2>
                 <p className={styles.locationText}><FiMapPin /> {activeProject.location}</p>
                 <p className={styles.description}>{activeProject.overview || activeProject.description}</p>
-                <div className={styles.actionContainer}>
+                <div className={styles.actionContainer} style={{ display: 'flex', flexWrap: 'wrap', gap: '0.85rem', alignItems: 'center' }}>
                   {activeProject.brochure && (
                     <BrochureButton projectName={activeProject.name} brochureUrl={activeProject.brochure} />
                   )}
+                  <Link
+                    href={`/projects/${activeProject.id}`}
+                    style={{
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      gap: '0.4rem',
+                      color: '#0E7A74',
+                      fontWeight: 600,
+                      textDecoration: 'none',
+                      padding: '0.75rem 1.25rem',
+                      borderRadius: '999px',
+                      border: '1px solid rgba(14, 122, 116, 0.35)',
+                    }}
+                  >
+                    View Full Project Details <FiArrowUpRight aria-hidden="true" />
+                  </Link>
                 </div>
               </div>
               <div className={styles.editorialRight}>
-                <h4 className={styles.subHeading}>Premium Amenities</h4>
+                <h3 className={styles.subHeading}>Premium Amenities</h3>
                 <div className={styles.amenitiesGrid}>
                   {activeProject.amenities && activeProject.amenities.map((amenity, idx) => (
                     <div key={idx} className={styles.amenityItem}>

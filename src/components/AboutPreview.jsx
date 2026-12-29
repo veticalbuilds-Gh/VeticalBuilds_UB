@@ -36,8 +36,8 @@ export default function AboutPreview() {
               <span className={styles.dropCap}>V</span>etical Builds Pvt Ltd is a premium real estate and construction company dedicated to delivering landmark residential and commercial developments with unmatched quality, innovation, and customer satisfaction. Every project reflects our commitment to exceptional craftsmanship, sustainable practices, and creating spaces that stand the test of time.
             </p>
 
-            <Link href="/projects" className={styles.exploreBtn}>
-              <span className={styles.btnText}>EXPLORE OUR PROJECT</span>
+            <Link href="/about" className={styles.exploreBtn}>
+              <span className={styles.btnText}>ABOUT VETICAL BUILDS</span>
               <FiArrowRight className={styles.btnIcon} />
               <div className={styles.btnLine}></div>
             </Link>

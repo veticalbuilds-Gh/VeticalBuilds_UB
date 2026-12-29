@@ -35,10 +35,7 @@ export default function Footer() {
               Crafting Landmarks. Creating Legacies. Delivering premium residential and commercial developments with unmatched quality and trust.
             </p>
             <div className={styles.socialLinks}>
-              <a href="https://www.instagram.com/veticalbuilds.in/" target="_blank" rel="noopener noreferrer" className={styles.socialIcon}><FiInstagram /></a>
-              {/* <a href="#" aria-label="Facebook" target="_blank" rel="noopener noreferrer" className={styles.socialIcon}><FiFacebook /></a>
-              <a href="#" aria-label="LinkedIn" className={styles.socialIcon}><FiLinkedin /></a>
-              <a href="#" aria-label="Twitter" className={styles.socialIcon}><FiTwitter /></a> */}
+              <a href="https://www.instagram.com/veticalbuilds.in/" target="_blank" rel="noopener noreferrer" aria-label="Vetical Builds on Instagram" className={styles.socialIcon}><FiInstagram /></a>
             </div>
           </motion.div>
 
@@ -49,13 +46,14 @@ export default function Footer() {
               visible: { opacity: 1, y: 0, transition: { duration: 0.8, ease: [0.16, 1, 0.3, 1] } }
             }}
           >
-            <h4 className={styles.colTitle}>Quick Links</h4>
+            <h3 className={styles.colTitle}>Quick Links</h3>
             <ul className={styles.linkList}>
               <li><Link href="/">Home</Link></li>
               <li><Link href="/about">About Us</Link></li>
               <li><Link href="/projects">Projects</Link></li>
-              <li><Link href="/construction-services">Services</Link></li>
-              <li><Link href="/contact">Contact</Link></li>
+              <li><Link href="/gallery">Gallery</Link></li>
+              <li><Link href="/construction-services">Construction Services</Link></li>
+              <li><Link href="/contact">Contact Us</Link></li>
             </ul>
           </motion.div>
 
@@ -66,9 +64,10 @@ export default function Footer() {
               visible: { opacity: 1, y: 0, transition: { duration: 0.8, ease: [0.16, 1, 0.3, 1] } }
             }}
           >
-            <h4 className={styles.colTitle}>Legal</h4>
+            <h3 className={styles.colTitle}>Legal</h3>
             <ul className={styles.linkList}>
               <li><Link href="/privacy-policy">Privacy Policy</Link></li>
+              <li><Link href="/terms-conditions">Terms &amp; Conditions</Link></li>
             </ul>
           </motion.div>
 
@@ -79,9 +78,9 @@ export default function Footer() {
               visible: { opacity: 1, y: 0, transition: { duration: 0.8, ease: [0.16, 1, 0.3, 1] } }
             }}
           >
-            <h4 className={styles.colTitle}>Contact</h4>
-            <p>No.145 KHB Colony, 5th Block<br />Koramangala, Bangalore - 560095</p>
-            <p className={styles.phone}>+91 95017 31511</p>
+            <h3 className={styles.colTitle}>Contact</h3>
+            <p>No. 145, KHB Colony, 5th Block<br />Koramangala, Bengaluru - 560095</p>
+            <p className={styles.phone}><a href="tel:+919501731511" style={{ color: 'inherit', textDecoration: 'none' }}>+91 95017 31511</a></p>
           </motion.div>
         </motion.div>
 

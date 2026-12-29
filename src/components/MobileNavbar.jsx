@@ -40,7 +40,7 @@ export default function MobileNavbar() {
       <header className={`${styles.mobileHeader} ${scrolled ? styles.scrolled : ''}`}>
         <div className={styles.container}>
           <Link href="/" className={styles.logoWrapper} onClick={() => setMenuOpen(false)}>
-            <img src="/logo.png" alt="Logo" className={styles.logoImg} />
+            <img src="/logo.png" alt="Vetical Builds Logo" className={styles.logoImg} />
             <span className={styles.logoText}>Vetical Builds</span>
           </Link>
 
@@ -66,7 +66,7 @@ export default function MobileNavbar() {
           >
             <div className={styles.menuHeader}>
               <Link href="/" className={styles.logoWrapper} onClick={() => setMenuOpen(false)}>
-                <img src="/logo.png" alt="Logo" className={styles.logoImg} />
+                <img src="/logo.png" alt="Vetical Builds Logo" className={styles.logoImg} />
                 <span className={styles.logoText}>Vetical Builds</span>
               </Link>
               <button className={styles.closeBtn} onClick={() => setMenuOpen(false)}>

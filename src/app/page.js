@@ -6,47 +6,65 @@ import ChannelPartners from "@/components/ChannelPartners";
 import TeamSection from "@/components/TeamSection";
 import ContactForm from "@/components/ContactForm";
 import MobileContactSection from "@/components/MobileContactSection";
-import { client } from "@/sanity/client";
+import JsonLd from "@/components/JsonLd";
+import { COMPANY_INFO, SITE_URL, getAllProjects } from "@/lib/seo";
+
+export const revalidate = 300;
 
 export const metadata = {
-  title: "Vetical Builds Pvt Ltd | Real Estate & Construction Company in Bangalore",
+  title: {
+    absolute: "Real Estate Company in Bangalore | Vetical Builds Pvt Ltd",
+  },
   description:
-    "Vetical Builds Pvt Ltd is a premium real estate and construction company in Bangalore delivering residential, commercial, and development solutions with a focus on quality and design.",
+    "Vetical Builds Pvt Ltd is a real estate and construction company in Bangalore offering apartments, luxury villas, BDA plots, and turnkey homes.",
   alternates: {
-    canonical: "/",
+    canonical: SITE_URL,
   },
   openGraph: {
-    title: "Vetical Builds Pvt Ltd | Real Estate & Construction Company in Bangalore",
+    title: "Real Estate Company in Bangalore | Vetical Builds Pvt Ltd",
     description:
-      "Premium residential, commercial, and development projects in Bangalore.",
-    url: "https://www.veticalbuilds.com/",
+      "Explore residential apartments, luxury villas, plotted enclaves, and construction services in Bengaluru with Vetical Builds Pvt Ltd.",
+    url: SITE_URL,
+    siteName: COMPANY_INFO.shortName,
+    locale: "en_IN",
+    type: "website",
+    images: [
+      {
+        url: `${SITE_URL}/opengraph-image`,
+        width: 1200,
+        height: 630,
+        alt: "Vetical Builds Pvt Ltd — Real Estate & Construction Company in Bengaluru",
+      },
+    ],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Real Estate Company in Bangalore | Vetical Builds Pvt Ltd",
+    description:
+      "Apartments, luxury villas, residential plots, and turnkey construction across Bengaluru.",
+    images: [`${SITE_URL}/opengraph-image`],
   },
 };
-const PROJECTS_QUERY = `*[_type == "project"]{
-  "id": slug.current,
-  name,
-  location,
-  type,
-  status,
-  price,
-  description,
-  projectSpecs,
-  subTitle,
-  configuration,
-  sqft,
-  highlightFeature,
-  eoiText,
-  approvals,
-  possession,
-  "image": coverImage.asset->url,
-  "brochure": brochure.asset->url
-}`;
 
 export default async function Home() {
-  const projects = await client.fetch(PROJECTS_QUERY, {}, { cache: 'no-store' });
+  const projects = await getAllProjects();
+
+  const homePageSchema = {
+    "@context": "https://schema.org",
+    "@type": "WebPage",
+    "@id": `${SITE_URL}/#webpage`,
+    url: SITE_URL,
+    name: "Real Estate Company in Bangalore | Vetical Builds Pvt Ltd",
+    description:
+      "Vetical Builds Pvt Ltd is a real estate and construction company in Bangalore offering apartments, luxury villas, BDA plots, and turnkey homes.",
+    isPartOf: { "@id": `${SITE_URL}/#website` },
+    about: { "@id": `${SITE_URL}/#localbusiness` },
+    inLanguage: "en-IN",
+  };
 
   return (
     <>
+      <JsonLd data={homePageSchema} />
       <Hero />
       <AboutPreview />
       <ChannelPartners />

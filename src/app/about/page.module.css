@@ -1,0 +1,211 @@
+.page {
+  padding-top: 112px;
+  padding-bottom: 5rem;
+  background: linear-gradient(180deg, #FBF9F5 0%, #F4F7F6 100%);
+  min-height: 100vh;
+}
+
+.container {
+  max-width: 1220px;
+  margin: 0 auto;
+  padding: 0 2rem;
+}
+
+.hero {
+  max-width: 820px;
+  margin-bottom: 3rem;
+}
+
+.eyebrow {
+  display: inline-block;
+  color: #0E7A74;
+  font-size: 0.82rem;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  margin-bottom: 0.8rem;
+}
+
+.title {
+  font-family: var(--font-playfair), Georgia, serif;
+  font-size: clamp(2.1rem, 4vw, 3.25rem);
+  color: #163830;
+  line-height: 1.18;
+  margin-bottom: 1.15rem;
+  font-weight: 600;
+}
+
+.lead {
+  font-size: 1.08rem;
+  line-height: 1.8;
+  color: #3D4D4A;
+}
+
+.cardGrid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 1.5rem;
+  margin-bottom: 3rem;
+}
+
+.card {
+  background: #FFFFFF;
+  border: 1px solid rgba(14, 122, 116, 0.12);
+  border-radius: 18px;
+  padding: 2rem;
+  box-shadow: 0 10px 28px rgba(14, 122, 116, 0.05);
+}
+
+.cardTitle {
+  font-family: var(--font-playfair), Georgia, serif;
+  font-size: 1.45rem;
+  color: #163830;
+  margin-bottom: 0.75rem;
+}
+
+.cardText {
+  color: #465754;
+  line-height: 1.75;
+  font-size: 0.98rem;
+}
+
+.highlights {
+  background: #FFFFFF;
+  border: 1px solid rgba(14, 122, 116, 0.12);
+  border-radius: 20px;
+  padding: 2.25rem;
+  margin-bottom: 3rem;
+}
+
+.sectionHeading {
+  font-family: var(--font-playfair), Georgia, serif;
+  font-size: clamp(1.55rem, 2.6vw, 2.1rem);
+  color: #163830;
+  margin-bottom: 1rem;
+}
+
+.list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 0.9rem 1.5rem;
+}
+
+.listItem {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.65rem;
+  color: #2B423D;
+  line-height: 1.6;
+  font-size: 0.97rem;
+}
+
+.listIcon {
+  color: #0E7A74;
+  margin-top: 0.2rem;
+  flex-shrink: 0;
+}
+
+.companyStrip {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1.25rem;
+  margin-bottom: 3rem;
+}
+
+.infoBox {
+  background: #FFFFFF;
+  border: 1px solid rgba(14, 122, 116, 0.12);
+  border-radius: 16px;
+  padding: 1.5rem;
+}
+
+.infoLabel {
+  font-size: 0.78rem;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  color: #0E7A74;
+  font-weight: 700;
+  margin-bottom: 0.45rem;
+}
+
+.infoValue {
+  color: #163830;
+  font-size: 0.96rem;
+  line-height: 1.6;
+}
+
+.ctaBanner {
+  margin-top: 3rem;
+  background: linear-gradient(135deg, #11362D 0%, #0E7A74 100%);
+  border-radius: 22px;
+  padding: 2.75rem 2.5rem;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1.5rem;
+  color: #FFFFFF;
+}
+
+.ctaTitle {
+  font-family: var(--font-playfair), Georgia, serif;
+  font-size: clamp(1.5rem, 2.6vw, 2rem);
+  color: #FFFFFF;
+  margin-bottom: 0.4rem;
+}
+
+.ctaText {
+  color: rgba(255, 255, 255, 0.88);
+  max-width: 56ch;
+}
+
+.ctaActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.85rem;
+}
+
+.primaryBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  background: #D6B15A;
+  color: #163830;
+  font-weight: 700;
+  text-decoration: none;
+  padding: 0.85rem 1.6rem;
+  border-radius: 999px;
+  font-size: 0.95rem;
+}
+
+.secondaryBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  border: 1px solid rgba(255, 255, 255, 0.72);
+  color: #FFFFFF;
+  font-weight: 600;
+  text-decoration: none;
+  padding: 0.85rem 1.5rem;
+  border-radius: 999px;
+  font-size: 0.95rem;
+}
+
+@media (max-width: 820px) {
+  .cardGrid,
+  .list,
+  .companyStrip {
+    grid-template-columns: 1fr;
+  }
+
+  .container {
+    padding: 0 1.25rem;
+  }
+
+  .ctaBanner {
+    padding: 2rem 1.5rem;
+  }
+}

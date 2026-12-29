@@ -40,7 +40,7 @@ export default function TeamDisplay({ title, subtitle, members, variant = 'chann
           viewport={{ once: true, margin: "-50px" }}
           transition={{ duration: 0.8 }}
         >
-          <h4 className={styles.sectionSubtitle}>{title}</h4>
+          <p className={styles.sectionSubtitle}>{title}</p>
           <h2 className={styles.sectionTitle}>{subtitle}</h2>
         </motion.div>
 
